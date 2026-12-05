@@ -82,7 +82,7 @@ function humanLegend(L){const T=HCAT[mode];let h='';const counts={};
 
 // 文中の {2018} を出題年の小さな印にする
 // 過去問道場の場所。年号の印をタップすると、ここでその問題が開く。道場を別のURLに置いたら書き換える
-const DOJO_URL='https://sumocreate-tech.github.io/chiri-do-jo/index.html/';
+const DOJO_URL='https://sumocreate-tech.github.io/chiri-do-jo/index.html';
 // 文中の {2018-4-3} を出題年の印（道場へのリンク）にする。{2018-4}＝大問、{2018}＝年度だけ
 function dojoHref(y,d,q){return DOJO_URL+'#'+(q?'q='+y+'-'+d+'-'+q:d?'d='+y+'-'+d:'y='+y)}
 function yrs(s){return (s||'').replace(/\{(\d{4})(?:-(\d+))?(?:-(\d+))?\}/g,(m,y,d,q)=>{const w=q?`${y}年 第${d}問 問${q}`:d?`${y}年 第${d}問`:`${y}年`;
