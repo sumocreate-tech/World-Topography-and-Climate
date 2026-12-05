@@ -302,5 +302,5 @@ new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;ren.setSize(W,H
 const mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',()=>{if(cur&&selected)probe(...selected)});
 
 const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
-getJSON('countries-50m.json').catch(()=>getJSON('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')).then(w=>{world=w;initCountries();showRegion(location.hash.slice(1)||DEFAULT_REGION)})
+getJSON('countries-50m.json').catch(()=>getJSON('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')).then(w=>{world=w;initCountries();if(!(typeof applyLink==='function'&&applyLink()))showRegion(location.hash.slice(1)||DEFAULT_REGION)})
   .catch(e=>{statusEl.textContent='地図データを読み込めませんでした（'+e.message+'）。ページを再読み込みしてください'});

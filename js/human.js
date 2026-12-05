@@ -81,7 +81,12 @@ function humanLegend(L){const T=HCAT[mode];let h='';const counts={};
   L.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{const k=el.dataset.k;HSEL=(HSEL&&HSEL.key===k)?null:{key:k};recolor();renderKnow()})}
 
 // 文中の {2018} を出題年の小さな印にする
-function yrs(s){return (s||'').replace(/\{(\d{4})\}/g,'<span class="yr" title="$1年の過去問で出題">$1</span>')}
+// 過去問道場の場所。年号の印をタップすると、ここでその問題が開く。道場を別のURLに置いたら書き換える
+const DOJO_URL='../chiri-do-jo/';
+// 文中の {2018-4-3} を出題年の印（道場へのリンク）にする。{2018-4}＝大問、{2018}＝年度だけ
+function dojoHref(y,d,q){return DOJO_URL+'#'+(q?'q='+y+'-'+d+'-'+q:d?'d='+y+'-'+d:'y='+y)}
+function yrs(s){return (s||'').replace(/\{(\d{4})(?:-(\d+))?(?:-(\d+))?\}/g,(m,y,d,q)=>{const w=q?`${y}年 第${d}問 問${q}`:d?`${y}年 第${d}問`:`${y}年`;
+  return `<a class="yr" href="${dojoHref(y,d,q)}" target="_blank" title="${w}の過去問で出題（タップで過去問道場が開きます）">${y}</a>`})}
 function fmtPopJ(m){const man=Math.round(m*100);if(man>=10000){const oku=Math.floor(man/10000),rest=Math.round((man%10000)/100)*100;return oku+'億'+(rest?rest+'万':'')+'人'}return man.toLocaleString()+'万人'}
 const PYR={fuji:[[1,.86,.74,.62,.5,.38,.27,.17,.08],null,'富士山型（ピラミッド型）'],fuji2:[[.82,.84,.8,.72,.6,.48,.36,.24,.12],null,'富士山型→釣鐘型'],bell:[[.66,.7,.73,.74,.72,.66,.56,.42,.24],null,'釣鐘型'],pot:[[.46,.52,.6,.7,.78,.82,.8,.68,.44],null,'つぼ型'],
   gulf:[[.36,.36,.44,1,1,.8,.36,.14,.05],[.34,.34,.4,.46,.42,.32,.22,.11,.05],'働き盛りの男性が突出（外国人労働者）']};
@@ -126,5 +131,5 @@ function humanKnow(){const S=KNOW_H.sec,card=(a,open,tag)=>`<details${open?' ope
   bymode.forEach((s,j)=>{h+=card(S[s],j===0&&!r,'まとめ')});
   if(OV.mig)h+=card(S.mig,true,'人の移動');
   if(HSEL&&HSEL.key&&HCAT[mode]&&HCAT[mode][HSEL.key]){const t=HCAT[mode][HSEL.key];h=`<details open><summary><i class="sw" style="background:${t[1]}"></i>${t[0]}<span class="tag">選択中</span></summary><p>${yrs(t[2])}</p></details>`+h}
-  h+=`<p class="note">年号の印（<span class="yr">2018</span>など）は、その内容が出題された過去問の年度です（2016〜2020年はセンター試験、2021年以降は共通テスト）。</p>`;
+  h+=`<p class="note">年号の印（<span class="yr">2018</span>など）は、その内容が出題された過去問の年度です（2016〜2020年はセンター試験、2021年以降は共通テスト）。タップすると過去問道場でその問題が開きます。</p>`;
   return h}
