@@ -211,5 +211,3 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
 /* 年号の印（過去問道場へのリンク） */
 a.yr:hover{text-decoration:underline}
 a.yr:active{filter:brightness(.92)}
-/* 過去問道場から来たときの「もどる」 */
-.dojo-back{font:500 13px var(--font-body);color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 10px;text-decoration:none;white-space:nowrap}
