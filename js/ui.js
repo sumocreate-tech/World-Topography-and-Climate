@@ -154,11 +154,7 @@ function selectEntry(e){$('search-res').hidden=true;$('search').value=e.n;$('sea
 // ---- 過去問道場からのリンク ----
 // index.html?go=インド&mode=relig&ov=mig&from=2018-4-6#south-asia のように開くと、
 // go＝検索欄と同じ名前の場所へ移動、mode＝塗り分け、ov＝重ねる情報（カンマ区切り）、#＝地域（go があれば go を優先）、
-// from＝道場の問題（タイトルの横に「道場にもどる」が出る）
-function showBack(from){const m=/^(\d{4})-(\d+)-(\d+)$/.exec(from||'');if(!m||typeof dojoHref!=='function')return;
-  const a=$('dojo-back');a.href=dojoHref(m[1],m[2],m[3]);a.textContent=`← 道場 ${m[1]}年 第${m[2]}問 問${m[3]}`;a.hidden=false;
-  // 道場から新しいタブで開いたときは、タブを閉じてもどる（閉じられないときはリンク先へ）
-  a.onclick=e=>{if(history.length<=1){e.preventDefault();window.close();setTimeout(()=>{location.href=a.href},300)}}}
+// from＝道場の問題（いまは使っていない）
 function applyLink(){let p;try{p=new URLSearchParams(location.search)}catch(e){return false}
   const go=p.get('go'),m=p.get('mode'),ov=p.get('ov'),from=p.get('from');
   if(!go&&!m&&!ov&&!from)return false;
@@ -170,7 +166,6 @@ function applyLink(){let p;try{p=new URLSearchParams(location.search)}catch(e){r
     if(e){if(!m&&e.act){if(e.act==='mtn')LBL.mtn=true;else if(e.act==='currents'||e.act==='local')OV[e.act]=true;else if(document.querySelector(`[data-mode="${e.act}"]`))mode=e.act}
       $('search').value=e.n;key=regionFor(e);pendingFocus=e}}
   syncModes();syncOV();syncLabels();updateLayerBar();
-  if(from)showBack(from);
   if(location.hash!=='#'+key){try{history.replaceState(null,'',location.pathname+'#'+key)}catch(e){}}
   showRegion(key);return true}
 
