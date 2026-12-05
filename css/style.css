@@ -178,7 +178,7 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
 .ccard .area{font-size:13.5px;margin:0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
 .pyr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
 .pyr svg{flex:0 0 auto}
-.yr{display:inline-block;font:500 11px var(--font-data);color:var(--yr);background:var(--yr-bg);border-radius:4px;padding:0 4px;margin-left:2px;vertical-align:1px;white-space:nowrap}
+.yr{text-decoration:none;cursor:pointer;display:inline-block;font:500 11px var(--font-data);color:var(--yr);background:var(--yr-bg);border-radius:4px;padding:0 4px;margin-left:2px;vertical-align:1px;white-space:nowrap}
 
 /* まとめ */
 .know{display:flex;flex-direction:column;gap:8px}
@@ -207,3 +207,9 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
 .pdlegend{margin-top:8px}
 .pdlegend .pd{position:static;transform:none;margin-right:6px;cursor:default;pointer-events:none}
 .pdlegend .pdl{display:inline-flex;align-items:center;cursor:pointer;border-radius:6px;padding:1px 4px 1px 0}.pdlegend .pdl:hover{background:var(--accent-soft)}
+
+/* 年号の印（過去問道場へのリンク） */
+a.yr:hover{text-decoration:underline}
+a.yr:active{filter:brightness(.92)}
+/* 過去問道場から来たときの「もどる」 */
+.dojo-back{font:500 13px var(--font-body);color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 10px;text-decoration:none;white-space:nowrap}
