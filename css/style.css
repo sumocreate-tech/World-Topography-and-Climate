@@ -211,3 +211,34 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
 /* 年号の印（過去問道場へのリンク） */
 a.yr:hover{text-decoration:underline}
 a.yr:active{filter:brightness(.92)}
+/* 研磨・加工地のダイヤモンド（白抜き・点線） */
+.pd.proc{background:rgba(255,255,255,.88)!important;border:2px dashed #2F7FA8}
+/* 統計（上位国の表） */
+.stat{margin-top:4px;border-top:1px solid var(--line);padding-top:6px}
+.stat summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+.stat .st{margin-top:8px}
+.stat .sth{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.stat .sth span{color:var(--muted);font:12px var(--font-data)}
+.stat ol{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:st}
+.stat li{display:grid;grid-template-columns:1.4em 8.5em 1fr 3.6em;align-items:center;gap:6px;font-size:12.5px;counter-increment:st}
+.stat li::before{content:counter(st);color:var(--muted);font:11px var(--font-data);text-align:right}
+.stat li.hl{font-weight:700}
+.stat .sn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .sb{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.stat .sb i{display:block;height:100%;background:var(--accent);opacity:.75;border-radius:4px}
+.stat .sp{text-align:right;font:12px var(--font-data)}
+.stat .src{color:var(--muted);font-size:11.5px!important;margin-top:6px!important}
+/* 国のカード：世界順位 */
+.pcard{display:flex;flex-direction:column;gap:6px}
+.pcard+.pcard,.ccard+.pcard,.kinfo p+.pcard,.kinfo div+.pcard{border-top:1px dashed var(--line);padding-top:8px}
+.pcard .pct{font-size:15px;font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pcard .pct small{font-weight:400;font-size:12px;color:var(--muted)}
+.pcard .pg{display:flex;flex-direction:column;gap:4px}
+.pcard .pgl{font-size:12px;color:var(--muted)}
+.pcard .rks{display:flex;flex-wrap:wrap;gap:4px}
+.pcard .rk{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:2px 7px;font:12.5px var(--font-body);display:inline-flex;align-items:baseline;gap:4px;cursor:pointer}
+.pcard .rk[disabled]{cursor:default}
+.pcard .rk b{font-weight:700}.pcard .rk small{color:var(--muted);font:11px var(--font-data)}
+.pcard .rk.rk1{border-color:var(--accent);background:var(--accent-soft)}
+.pcard .rk.rk1 b{color:var(--accent)}
+.pcard .pnote{font-size:13px;line-height:1.7;margin:0;padding:6px 10px;background:var(--panel2);border-radius:8px}
