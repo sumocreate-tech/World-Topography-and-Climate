@@ -141,15 +141,23 @@ function applyAct(e){if(e.act==='mtn'){if(!LBL.mtn){LBL.mtn=true;syncLabels();bu
 function selectEntry(e){$('search-res').hidden=true;$('search').value=e.n;$('search').blur();if(mapOnly){mapOnly=false;syncLabels()}
   const key=regionFor(e);applyAct(e);
   if(!cur||key!==cur.key){pendingFocus=e;if(location.hash!=='#'+key)location.hash=key;else showRegion(key)}else focusOn(e)}
-{const inp=$('search'),list=$('search-res');let hits=[],sel=0;
+{const inp=$('search'),list=$('search-res');let hits=[],sel=0,comp=false,compEnd=0;
+  // 候補は最大30件。リストはスクロールでき、どの候補もタップ・クリック・矢印キーで選べる
   const render=()=>{list.innerHTML=hits.map((e,j)=>`<li role="option" data-j="${j}" aria-selected="${j===sel}"><span>${e.n}</span><small>${e.k}</small></li>`).join('');list.hidden=!hits.length;
-    list.querySelectorAll('li').forEach(li=>li.onpointerdown=ev=>{ev.preventDefault();selectEntry(hits[+li.dataset.j])})};
-  inp.addEventListener('focus',buildSearch);
+    const li=list.querySelector('li[aria-selected="true"]');if(li)li.scrollIntoView({block:'nearest'})};
+  // 押した瞬間ではなく「クリック（タップ）」で選ぶ。候補リストを指でスクロールしても選ばれない
+  list.addEventListener('mousedown',ev=>ev.preventDefault());
+  list.addEventListener('click',ev=>{const li=ev.target.closest('li[data-j]');if(li)selectEntry(hits[+li.dataset.j])});
+  inp.addEventListener('focus',()=>{buildSearch();if(hits.length)list.hidden=false});
   inp.addEventListener('input',()=>{buildSearch();const q=norm(inp.value);if(!q||!SIDX){hits=[];render();return}
-    hits=SIDX.filter(e=>e.q.includes(q)).sort((a,b)=>(b.q.startsWith(q)-a.q.startsWith(q))||(a.k==='国'?-1:0)-(b.k==='国'?-1:0)||a.n.length-b.n.length).slice(0,8);sel=0;render()});
-  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=Math.min(hits.length-1,sel+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);render();e.preventDefault()}
-    else if(e.key==='Enter'){if(hits[sel])selectEntry(hits[sel]);e.preventDefault()}else if(e.key==='Escape'){list.hidden=true;inp.blur()}});
-  inp.addEventListener('blur',()=>setTimeout(()=>list.hidden=true,150))}
+    hits=SIDX.filter(e=>e.q.includes(q)).sort((a,b)=>(b.q.startsWith(q)-a.q.startsWith(q))||(a.k==='国'?-1:0)-(b.k==='国'?-1:0)||a.n.length-b.n.length).slice(0,30);sel=0;render()});
+  // 日本語入力の変換中・確定のEnterでは移動しない（Safariは確定直後にもEnterが届くので、少しの間は無視する）
+  inp.addEventListener('compositionstart',()=>{comp=true});
+  inp.addEventListener('compositionend',()=>{comp=false;compEnd=Date.now()});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){if(hits.length){sel=Math.min(hits.length-1,sel+1);render()}e.preventDefault()}else if(e.key==='ArrowUp'){if(hits.length){sel=Math.max(0,sel-1);render()}e.preventDefault()}
+    else if(e.key==='Enter'){if(e.isComposing||comp||e.keyCode===229||Date.now()-compEnd<150)return;if(hits[sel])selectEntry(hits[sel]);e.preventDefault()}else if(e.key==='Escape'){list.hidden=true;inp.blur()}});
+  // 候補リストは、検索欄と候補の外をタップしたときに閉じる（キーボードを閉じただけでは消さない）
+  document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('.searchbox'))list.hidden=true})}
 
 // ---- 過去問道場からのリンク ----
 // index.html?go=インド&mode=relig&ov=mig&from=2018-4-6#south-asia のように開くと、
