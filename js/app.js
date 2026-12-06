@@ -111,17 +111,17 @@ function arrowTube(pts3,color,r,opacity){const curve=new THREE.CatmullRomCurve3(
 function densify(pl,step){const out=[];for(let k=0;k<pl.length-1;k++){const [x1,y1]=pl[k],[x2,y2]=pl[k+1],n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/step));for(let t=0;t<n;t++)out.push([x1+(x2-x1)*t/n,y1+(y2-y1)*t/n])}out.push(pl[pl.length-1]);return out}
 const PRODUCT_REGIONS=new Set(REGION_LIST.map(r=>r[0]));
 function badgeInner(kind,isMine,size){if(isMine){const [sym]=MN_KIND[kind];return kind==='dia'?svgIcon('dia',size):sym}return svgIcon(kind,size)}
-function badgeClass(kind,isMine){return isMine?('pd mine'+(kind==='dia'?' icon':'')):'pd agri icon'}
+function badgeClass(kind,isMine,proc){return isMine?('pd mine'+(kind==='dia'?' icon':'')+(proc?' proc':'')):'pd agri icon'}
 function badgeStyle(kind,isMine){return isMine&&MN_KIND[kind][2]?'background:'+MN_KIND[kind][2]:''}
-function productBadge(kind,isMine){const el=document.createElement('button');el.type='button';const name=isMine?MN_KIND[kind][1]:AG_KIND[kind];
-  el.className=badgeClass(kind,isMine);el.style.cssText=badgeStyle(kind,isMine);el.innerHTML=badgeInner(kind,isMine,PD_SIZE);el.dataset.name=name;el.setAttribute('aria-label',name);el.title=name;
+function productBadge(kind,isMine,proc){const el=document.createElement('button');el.type='button';const name=isMine?MN_KIND[kind][1]:AG_KIND[kind];
+  el.className=badgeClass(kind,isMine,proc);el.style.cssText=badgeStyle(kind,isMine);el.innerHTML=badgeInner(kind,isMine,PD_SIZE);el.dataset.name=proc?name+'（研磨・加工）':name;el.setAttribute('aria-label',el.dataset.name);el.title=el.dataset.name;
   el.dataset.kind=kind;el.dataset.mine=String(isMine);if(typeof SEL!=='undefined'&&SEL&&SEL.kind===kind&&SEL.mine===isMine){el.classList.add('open');el.innerHTML+='<span class="pdn">'+name+'</span>'}
   el.onclick=e=>{e.stopPropagation();selectProduct(kind,isMine)};
   return el}
 let PD_SIZE=18;
 function buildProducts(reg,S){const items=[];PD_SIZE=cur.key==='world'?12:18;
-  const add=(arr,isMine)=>arr.forEach(([tag,kind,lon,lat])=>{if(tag!==cur.key&&cur.key!=='world')return;const [x,z]=toXZ(reg,lon,lat);const pos=new THREE.Vector3(x,hAtLL(lon,lat)+S*0.01,z);
-    const el=productBadge(kind,isMine);if(cur.key==='world')el.classList.add('sm');ovLabelsEl.appendChild(el);ovLabels.push([pos,el]);items.push([isMine,kind])});
+  const add=(arr,isMine)=>arr.forEach(([tag,kind,lon,lat,note])=>{if(tag!==cur.key&&cur.key!=='world')return;const [x,z]=toXZ(reg,lon,lat);const pos=new THREE.Vector3(x,hAtLL(lon,lat)+S*0.01,z);
+    const el=productBadge(kind,isMine,note==='proc');if(cur.key==='world')el.classList.add('sm');ovLabelsEl.appendChild(el);ovLabels.push([pos,el]);items.push([isMine,kind])});
   if(OV.agri)add(AGRI,false);if(OV.mine)add(MINE,true);
   const seen=new Set(),leg=[];items.forEach(([m,k])=>{const id=(m?'m':'a')+k;if(seen.has(id))return;seen.add(id);
     leg.push(`<span class="pdl" role="button" tabindex="0" data-kind="${k}" data-mine="${m}"><span class="${badgeClass(k,m)}" style="${badgeStyle(k,m)}">${badgeInner(k,m,18)}</span>${m?MN_KIND[k][1]:AG_KIND[k]}</span>`)});
@@ -134,12 +134,15 @@ function tectArr(){if(cur.TECT)return cur.TECT;if(FEATS)countryRaster(cur);const
 
 function nearestBelt(lon,lat){let best=null,bd=1e9;for(const b of KNOW.tect.belts){let dl=Math.abs(lon-b.lon);if(dl>180)dl=360-dl;const d=Math.hypot(dl*Math.cos(lat*Math.PI/180),lat-b.lat);if(d<bd){bd=d;best=b}}return bd<7?best:null}
 function renderKinfo(){const box=document.getElementById('kinfo');if(!box)return;
-  const hum=HUMAN_MODES.includes(mode);
-  if(!cur||!selected||!(hum||['tect','veg','soil'].includes(mode))){box.hidden=true;return}
+  const hum=HUMAN_MODES.includes(mode),pd=(OV.agri||OV.mine)&&!!FEATS;
+  if(!cur||!selected||!(hum||pd||['tect','veg','soil'].includes(mode))){box.hidden=true;return}
   const [lon,lat]=selected,i=idx(lon,lat);if(i<0||!cur.FOC[i]||!cur.ALL[i]){box.hidden=true;return}
-  if(hum){if(!FEATS){box.hidden=true;return}countryRaster(cur);box.innerHTML=countryCard(i);box.hidden=false;return}
+  if(!box.dataset.rk){box.dataset.rk='1';box.addEventListener('click',e=>{const b=e.target.closest('.rk[data-k]');if(!b)return;const m=b.dataset.m==='true';if(!OV[m?'mine':'agri']){OV[m?'mine':'agri']=true;syncOV();buildOverlays();renderKnow()}if(!(SEL&&SEL.kind===b.dataset.k&&SEL.mine===m))selectProduct(b.dataset.k,m)})}
+  const pc=()=>{if(!pd)return '';countryRaster(cur);return prodCard(i)};
+  if(hum){if(!FEATS){box.hidden=true;return}countryRaster(cur);box.innerHTML=countryCard(i)+pc();box.hidden=false;return}
+  if(!['tect','veg','soil'].includes(mode)){const p=pc();box.innerHTML=p;box.hidden=!p;return}
   let h='';
-  if(mode==='tect'){const t=(tectArr()||[])[i];if(!t){box.hidden=true;return}
+  if(mode==='tect'){const t=(tectArr()||[])[i];if(!t){const p=pc();box.innerHTML=p;box.hidden=!p;return}
     const nm=TECT_NAME[t],K=KNOW.tect,ex={1:K.stable,2:K.old,3:K.young,4:K.nonoro}[t];
     h=`<div class="kt"><i style="background:${nm[1]}"></i><b>${nm[0]}</b></div><p>${ex[1]}</p>`;
     if(t===1){const [kd,name]=stableSub(lon,lat),ex2=kd==='shield'?K.shield:K.platform;h+=`<p><b>${name}</b>（${ex2[0]}）：${ex2[1]}</p>`}
@@ -150,7 +153,7 @@ function renderKinfo(){const box=document.getElementById('kinfo');if(!box)return
     else{const az=azAt(lon,lat);h=`<div class="kt"><i style="background:${SOIL_COL[g]}"></i><b>${c[2]}</b></div><p>${c[3]||'この気候区の帯状土壌です。'}</p>`;
       if(az){const a=KNOW.azonal.find(x=>x.n===az[0]);if(a)h+=`<p><b>${a.n}</b>（母材で決まる間帯土壌）：${a.t}</p>`}
       h+=`<p class="in">植生：${c[0]}。${c[4]}</p>`}}
-  box.innerHTML=h;box.hidden=false}
+  box.innerHTML=h+pc();box.hidden=false}
 function renderKnow(){const box=document.getElementById('know');if(!box)return;if(!cur){box.innerHTML='';return}let h='';const K=KNOW.tect;
   if(HUMAN_MODES.includes(mode)){box.innerHTML=humanKnow();return}
   if(OV.mig)h+=`<details><summary>${KNOW_H.sec.mig[0]}</summary><p>${yrs(KNOW_H.sec.mig[1])}</p><ul>${KNOW_H.sec.mig[2].map(x=>'<li>'+yrs(x)+'</li>').join('')}</ul></details>`;
@@ -169,17 +172,36 @@ function renderKnow(){const box=document.getElementById('know');if(!box)return;i
   box.innerHTML=h}
 function selMask(){if(!SEL||!cur)return null;const N=cur.ALL.length,m=new Uint8Array(N);
   if(SEL.mine){const tt=MINE_RULE[SEL.kind][0];if(!tt)return null;const t=tectArr();if(!t)return null;for(let i=0;i<N;i++)m[i]=t[i]===tt?1:0;return m}
-  const f=CROP_RULE[SEL.kind][0];for(let i=0;i<N;i++){if(!cur.FOC[i])continue;m[i]=f(cellStats(i))?1:0}return m}
+  const f=CROP_RULE[SEL.kind][0];if(!f)return null;for(let i=0;i<N;i++){if(!cur.FOC[i])continue;m[i]=f(cellStats(i))?1:0}return m}
 function selectProduct(kind,isMine){if(SEL&&SEL.kind===kind&&SEL.mine===isMine){clearSel();return}
   SEL={kind,mine:isMine};SEL.mask=selMask();
   document.querySelectorAll('#ovlabels .pd').forEach(el=>{const on=el.dataset.kind===kind&&el.dataset.mine===String(isMine);el.classList.toggle('open',on);el.innerHTML=badgeInner(el.dataset.kind,el.dataset.mine==='true',PD_SIZE)+(on?'<span class="pdn">'+el.dataset.name+'</span>':'')});
   const name=isMine?MN_KIND[kind][1]:AG_KIND[kind],text=isMine?MINE_RULE[kind][1]:CROP_RULE[kind][1];
   const tt=isMine?MINE_RULE[kind][0]:0;
   const irrNote=(!isMine&&['wheat','cotton','rice','grape','cane'].includes(kind))?'川の水で灌漑できる乾燥地の大河沿い（ナイル川・インダス川・アムダリア川など）も含めています。':'';
-  const note=SEL.mask?(isMine?`地図では「${TECT_NAME[tt][0]}」を光らせています。`:'地図では、このページの気温・降水量の計算から条件に合う場所を光らせています。'+irrNote):'この鉱産物は地体構造だけでは決まらないので、地図は光らせていません。';
-  const box=document.getElementById('info');box.innerHTML=`<div class="ih"><span class="${badgeClass(kind,isMine)}" style="${badgeStyle(kind,isMine)}">${badgeInner(kind,isMine,22)}</span><b>${name}</b><button type="button" id="info-close">解除</button></div><p>${text}</p><p class="in">${note}</p>`;box.hidden=false;
+  const note=SEL.mask?(isMine?`地図では「${TECT_NAME[tt][0]}」を光らせています。`:'地図では、このページの気温・降水量の計算から条件に合う場所を光らせています。'+irrNote):(isMine?'この鉱産物は地体構造だけでは決まらないので、地図は光らせていません。':'この産物は気候だけでは決まらないので、地図は光らせていません。');
+  const box=document.getElementById('info');box.innerHTML=`<div class="ih"><span class="${badgeClass(kind,isMine)}" style="${badgeStyle(kind,isMine)}">${badgeInner(kind,isMine,22)}</span><b>${name}</b><button type="button" id="info-close">解除</button></div><p>${text}</p><p class="in">${note}</p>${statHTML(kind)}`;box.hidden=false;
   document.getElementById('info-close').onclick=clearSel;recolor()}
 function clearSel(){SEL=null;document.getElementById('info').hidden=true;document.querySelectorAll('#ovlabels .pd.open').forEach(el=>{el.classList.remove('open');el.innerHTML=badgeInner(el.dataset.kind,el.dataset.mine==='true',PD_SIZE)});recolor()}
+
+// ---- 統計（data-stats.js）：上位国の表と、国ごとの世界順位 ----
+const statParse=r=>r.split(',').map(x=>{const j=x.lastIndexOf(' ');return [x.slice(0,j),+x.slice(j+1)]});
+const fmtNum=v=>v>=100?Math.round(v).toLocaleString():String(v);
+function statTable(e,hl){const [t,y,u,w,r]=e,rows=statParse(r),mx=rows[0][1];
+  return `<div class="st"><div class="sth"><b>${t}</b><span>${y}年${w!=null?` ・ 世界計 ${fmtNum(w)}${u}`:''}</span></div><ol>${rows.map(([n,p])=>`<li${n===hl?' class="hl"':''}><span class="sn">${n}</span><span class="sb"><i style="width:${Math.max(2,p/mx*100)}%"></i></span><span class="sp">${p.toFixed(1)}%</span></li>`).join('')}</ol></div>`}
+function statHTML(kind){const S=typeof STAT!=='undefined'&&STAT[kind];if(!S)return '';
+  return `<details class="stat" open><summary>統計：上位国と世界に占める割合</summary>${S.map(e=>statTable(e)).join('')}<p class="src">資料『地理統計』の表より（上位の国だけ）</p></details>`}
+function statRanks(name){const out={agri:[],mine:[]};if(typeof STAT==='undefined')return out;
+  for(const g in STAT_GROUP)STAT_GROUP[g].forEach(k=>(STAT[k]||[]).forEach((e,j)=>{const rows=statParse(e[4]),r=rows.findIndex(x=>x[0]===name);if(r<0)return;out[g].push({k,t:e[0].replace(/（[^）]*）/g,''),y:e[1],rank:r+1,p:rows[r][1],main:j===0})}));
+  for(const g in out)out[g].sort((a,b)=>a.rank-b.rank||(b.main-a.main)||b.p-a.p);return out}
+function prodCard(i){const k=cellKey(i);if(!k||!CTY[k])return '';const name=CTY[k][0],R=statRanks(name),note=STAT_NOTE[name];
+  const chip=x=>{const mk=MN_KIND[x.k]?'true':AG_KIND[x.k]?'false':'';return `<button type="button" class="rk${x.rank<=3?' rk1':''}"${mk?` data-k="${x.k}" data-m="${mk}"`:' disabled'} title="${x.y}年">${x.t}<b>${x.rank}位</b><small>${x.p.toFixed(1)}%</small></button>`};
+  let h=`<div class="pcard"><div class="pct">${name}の産業<small>世界の上位国の表に入っているもの</small></div>`;
+  const sec=(lab,a)=>a.length?`<div class="pg"><span class="pgl">${lab}</span><div class="rks">${a.map(chip).join('')}</div></div>`:'';
+  h+=sec('農牧業・林業',R.agri)+sec('鉱産資源・工業',R.mine);
+  if(!R.agri.length&&!R.mine.length)h+=`<p class="in">資料の上位国の表（生産・輸出入）には入っていません。</p>`;
+  if(note)h+=`<p class="pnote">${note}</p>`;
+  return h+'</div>'}
 
 function buildOverlays(){while(ovGroup.children.length){const o=ovGroup.children[0];ovGroup.remove(o);o.geometry&&o.geometry.dispose()}ovLabelsEl.innerHTML='';ovLabels=[];
   const list=document.getElementById('localwinds');list.innerHTML='';list.hidden=true;document.getElementById('productlegend').hidden=true;
@@ -214,7 +236,7 @@ function buildOverlays(){while(ovGroup.children.length){const o=ovGroup.children
 function syncOV(){document.querySelectorAll('[data-ov]').forEach(b=>b.setAttribute('aria-pressed',!!OV[b.dataset.ov]));
   if(typeof updateLayerBar==='function')updateLayerBar();
   document.getElementById('monthrow').hidden=!(mode==='temp'||mode==='prec'||OV.winds||OV.monsoon)}
-document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{const k=b.dataset.ov;OV[k]=!OV[k];syncOV();buildOverlays();if(k==='shield'||k==='border')recolor();else renderKnow()});
+document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{const k=b.dataset.ov;OV[k]=!OV[k];syncOV();buildOverlays();if(k==='shield'||k==='border')recolor();else renderKnow();if(k==='agri'||k==='mine')renderKinfo()});
 
 function resetView(){if(!cur)return;const reg=cur.reg;
   if(flat){const w=(reg.L1-reg.L0)*(reg.xs||1),h=reg.T0-reg.T1,t=Math.tan(21*Math.PI/180),d=Math.max(h/2/t,w/2/(t*W/H))*1.04;
