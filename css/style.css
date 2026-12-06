@@ -36,8 +36,13 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
 .mapcol{display:flex;flex-direction:column;gap:10px;min-width:0}
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media (min-width:1000px){
-  .main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);align-items:start;gap:16px}
-  .mapcol{position:sticky;top:10px;height:calc(100vh - 20px);max-height:980px}
+  /* 2列のときは画面の高さに収め、地図の列と情報の列をそれぞれ独立してスクロールさせる */
+  html,body{height:100%;overflow:hidden}
+  .wrap{height:100vh;height:100dvh;box-sizing:border-box;padding-block:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .top{flex:0 0 auto}
+  .main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:16px}
+  .mapcol{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .side{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;padding-bottom:12px}
   .stage{flex:1 1 auto;height:auto!important;min-height:360px}
 }
 
@@ -109,7 +114,7 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
 .stage.flat .navbtns .rot{display:none}
 .searchbox{position:absolute;left:8px;top:8px;z-index:7;width:min(260px,calc(100% - 250px));min-width:150px}
 .searchbox input{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:13.5px var(--font-body);padding:0 10px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.searchbox ul{list-style:none;margin:4px 0 0;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-height:300px;overflow:auto}
+.searchbox ul{list-style:none;margin:4px 0 0;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-height:min(320px,calc(100% - 60px));max-height:min(320px,55vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .searchbox li{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px}
 .searchbox li small{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .searchbox li[aria-selected="true"],.searchbox li:hover{background:var(--accent-soft)}
